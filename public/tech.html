@@ -2363,7 +2363,7 @@ var qrcode = function() {
 
   const DAY = 864e5, now = () => Date.now();
   const DEF = {
-    settings: { shop: 'FilmPro', phone: '02-000-0000', promptpay: '0812345678', promptpayName: 'FilmPro', depositPct: 30, depositMin: 500, depositAsk: 1000,
+    settings: { shop: 'FilmPro', phone: '', promptpay: '', promptpayName: 'FilmPro', depositPct: 30, depositMin: 500, depositAsk: 1000,
       open: '08:00', close: '18:00', slotStep: 60, travelMin: 60, crews: 2, cancelHours: 24, lowStockM: 15, consentVersion: 'v1-2026-10',
       pins: { admin: '1234', finance: '5678', installer: '0000' }, lineId: '@filmpro', email: 'contact@filmpro.example', hours: 'ทุกวัน 09:00–18:00', area: 'กรุงเทพฯ และปริมณฑล (ช่างไปติดตั้งถึงที่)', showFloat: true },
     duration: { 'C': 180, 'S|4D': 180, 'M': 210, 'L': 240, 'XL': 270, 'XXL': 300, 'GIGA': 330, sunroof: 60 },
@@ -3170,7 +3170,7 @@ function vBackup(){return `<div class="card p-4 text-sm"><b>สำรองข�
  <label class="f mt-4">กู้คืนจากไฟล์ (ข้อมูลปัจจุบันจะถูกแทนที่)</label><input type="file" accept=".json" onchange="boRest(this)"></div>`;}
 function boRest(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{if(!confirm('แทนที่ข้อมูลทั้งหมดด้วยไฟล์นี้?'))return;const x=FP.restore(JSON.parse(r.result));alert(x.ok?'กู้คืนเรียบร้อย':x.why);render();}catch(e){alert('ไฟล์ไม่ถูกต้อง');}};r.readAsText(f);}
 function vSet(){const s=FP.suite(),S=s.settings,n=(k,l,t='text')=>`<label class="f">${l}</label><input type="${t}" value="${E(S[k])}" onchange="boSetS('${k}',this.value,'${t}')">`;
- return `<div class="card p-4 text-sm"><b>ร้าน & การชำระเงิน</b>${n('shop','ชื่อร้าน')}${n('phone','เบอร์ร้าน')}${n('promptpay','PromptPay ID (เบอร์มือถือ / เลขบัตร 13 หลัก / e-Wallet)')}${n('promptpayName','ชื่อบัญชีที่แสดง')}${n('depositPct','มัดจำ (% ของยอดรวม)','number')}${n('depositMin','มัดจำขั้นต่ำ (บาท)','number')}${n('depositAsk','มัดจำกรณีสอบถามราคา (บาท)','number')}</div>
+ return `<div class="card p-4 text-sm"><b>ร้าน & การชำระเงิน</b>${n('shop','ชื่อร้าน')}${n('phone','เบอร์ร้าน')}${n('promptpay','PromptPay ID (เบอร์มือถือ / เลขบัตร 13 หลัก / e-Wallet)')}${n('promptpayName','ชื่อบัญชีที่แสดง')}${n('lineId','LINE ของร้าน (เช่น @ชื่อร้าน)')}<div class="text-xs text-gray-500 mt-1">เบอร์ร้าน พร้อมเพย์ และ LINE ใช้กับหน้าเว็บลูกค้าทันที ตรวจให้ถูกก่อนบันทึก</div>${n('depositPct','มัดจำ (% ของยอดรวม)','number')}${n('depositMin','มัดจำขั้นต่ำ (บาท)','number')}${n('depositAsk','มัดจำกรณีสอบถามราคา (บาท)','number')}</div>
  <div class="card p-4 text-sm mt-3"><b>ตารางงาน</b>${n('open','เปิด','time')}${n('close','ปิด','time')}${n('slotStep','ช่วงห่างของคิว (นาที)','number')}${n('travelMin','เผื่อเวลาเดินทาง (นาที)','number')}${n('crews','จำนวนทีม (กรณียังไม่มีช่างในระบบ)','number')}${n('cancelHours','ยกเลิก/เลื่อนฟรีล่วงหน้า (ชม.)','number')}
  <label class="f">ระยะเวลาติดตั้งตามไซส์ (นาที)</label><div class="grid grid-cols-4 gap-1">${Object.entries(s.duration).map(([k,v])=>`<label class="text-xs">${k}<input type="number" value="${v}" onchange="FP.mut(x=>{x.duration['${k}']=+this.value});FP.audit('duration.set','${k}',this.value)"></label>`).join('')}</div>
  <label class="f">ใช้ฟิล์มต่อคัน (เมตร)</label><div class="grid grid-cols-4 gap-1">${Object.entries(s.usageM).map(([k,v])=>`<label class="text-xs">${k}<input type="number" value="${v}" onchange="FP.mut(x=>{x.usageM['${k}']=+this.value})"></label>`).join('')}</div>${n('lowStockM','แจ้งเตือนสต็อกต่ำกว่า (ม.)','number')}</div>

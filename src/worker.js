@@ -125,6 +125,7 @@ async function api(req, env, url) {
   }
 
   // --- public (customer) endpoints: no login, checked by booking phone
+  if (p === "/api/public/shop" && m === "GET") return publicShop(env);
   if (p === "/api/public/push" && m === "POST") return publicPush(env, await body(req));
   if (p === "/api/public/apply" && m === "POST") return publicApply(req, env, await body(req));
   if (p === "/api/public/claim" && m === "POST") return publicClaim(env, await body(req));
@@ -265,6 +266,17 @@ async function publicPush(env, b) {
 }
 async function upsert(env, k, rid, data, v) {
   await env.DB.prepare("INSERT INTO records (k, rid, data, deleted, v) VALUES (?, ?, ?, 0, ?) ON CONFLICT(k, rid) DO UPDATE SET data = excluded.data, deleted = 0, v = excluded.v").bind(k, rid, JSON.stringify(data), v).run();
+}
+// Shop contact and PromptPay as the admin set them in the back office; old sample values never go out.
+async function publicShop(env) {
+  const s = (await getRec(env, SUITE, "settings")) || {};
+  const pp = digits(s.promptpay), phone = normPhone(s.phone), line = String(s.lineId || "").trim();
+  const ppOk = /^(0[689]\d{8}|\d{13}|\d{15})$/.test(pp) && pp !== "0812345678";
+  return json({
+    promptpay: ppOk ? pp : "", promptpayName: ppOk ? String(s.promptpayName || "").trim().slice(0, 80) : "",
+    phone: /^0\d{8,9}$/.test(phone) && !/^020000000$/.test(phone) ? phone : "",
+    lineId: /^@?[\w.\-]{2,40}$/.test(line) ? line : "",
+  }, 200, { "Cache-Control": "no-store" });
 }
 // Everything one booking's tracking page needs, and nothing about other customers.
 async function publicTrack(env, id, phone) {

@@ -2,6 +2,7 @@
 <html lang="th"><head>
 <script src="/fp-sync.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FilmPro Handover — ส่งมอบงาน</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <!-- Extended: reads jobs from FilmPro Inspect (pre photos, inspect.exist/defects/filmZones, carPhoto); writes ratings to shared localStorage 'filmpro_ratings_v1' {jobId:{...CATS, wavg, recommend, comment, inst, at, claim}} read by FilmPro Tech. -->
 <!-- FilmPro Part 3: Job completion / handover. Job record compatible with filmpro-tech-v1 (id, customer, car, film, inst). Export JSON {ratings:[{job,rating}]} matches Part 2 job.rating shape. -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -2362,7 +2363,7 @@ var qrcode = function() {
 
   const DAY = 864e5, now = () => Date.now();
   const DEF = {
-    settings: { shop: 'FilmPro', phone: '02-000-0000', promptpay: '0812345678', promptpayName: 'FilmPro', depositPct: 30, depositMin: 500, depositAsk: 1000,
+    settings: { shop: 'FilmPro', phone: '', promptpay: '', promptpayName: 'FilmPro', depositPct: 30, depositMin: 500, depositAsk: 1000,
       open: '08:00', close: '18:00', slotStep: 60, travelMin: 60, crews: 2, cancelHours: 24, lowStockM: 15, consentVersion: 'v1-2026-10',
       pins: { admin: '1234', finance: '5678', installer: '0000' }, lineId: '@filmpro', email: 'contact@filmpro.example', hours: 'ทุกวัน 09:00–18:00', area: 'กรุงเทพฯ และปริมณฑล (ช่างไปติดตั้งถึงที่)', showFloat: true },
     duration: { 'C': 180, 'S|4D': 180, 'M': 210, 'L': 240, 'XL': 270, 'XXL': 300, 'GIGA': 330, sunroof: 60 },
@@ -2864,7 +2865,7 @@ load();render();addEventListener('storage',e=>{if(e.key===KEY){load();render();}
 // ===== Handover v2: balance collection, stock deduction by roll no., linked warranty claims
 function hoPanel(){const id=cur,b=FP.bookings.get(id),U=FP.util,E=U.esc,M=U.money;if(!b)return '<div class="fpx card p-3 mb-3 text-xs text-gray-500">งานนี้ไม่ได้มาจากหน้าจองออนไลน์ — ไม่มีข้อมูลยอดชำระ/เคลม</div>';
  FP.sync();const bal=FP.pay.balance(id),paid=FP.pay.paidTotal(id),S=FP.suite(),use=S.stockUsed[id],h=H(),roll=(h.warranty||{}).roll||'',R=roll?S.stock.find(r=>roll.toUpperCase().split(/[,\s]+/).includes(r.roll)):null;
- let q='';if(bal>0){const p=FP.pay.create(id,'balance',bal);q=`<div class="qr my-2">${FP.qrSVG(p.payload,4)}</div><div class="text-[11px] text-gray-500 text-center">PromptPay ${E(S.settings.promptpay)} · ${M(bal)}</div><div class="grid grid-cols-2 gap-2 mt-2"><button class="fgreen" onclick="hoCollect('${p.id}','โอน/PromptPay')">รับโอนแล้ว</button><button class="fbtn2" onclick="hoCollect('${p.id}','เงินสด')">รับเงินสด</button></div>`;}
+ let q='';if(bal>0){const p=FP.pay.create(id,'balance',bal);const pp=S.settings.promptpay;q=`${pp?`<div class="qr my-2">${FP.qrSVG(FP.promptpayPayload(pp,bal),4)}</div><div class="text-[11px] text-gray-500 text-center">PromptPay ${E(pp)} · ${M(bal)}</div>`:'<div class="text-xs text-amber-600 my-2">ร้านยังไม่ได้ตั้งเบอร์ PromptPay (จัดการช่าง → ตั้งค่าร้าน/PromptPay) รับเงินสดหรือสอบถามแอดมินก่อน</div>'}<div class="grid grid-cols-2 gap-2 mt-2"><button class="fgreen" onclick="hoCollect('${p.id}','โอน/PromptPay')">รับโอนแล้ว</button><button class="fbtn2" onclick="hoCollect('${p.id}','เงินสด')">รับเงินสด</button></div>`;}
  const C=FP.claims.list(id);
  return `<div class="fpx"><div class="card p-4 mb-3 text-sm"><b>ยอดชำระ ณ ส่งมอบ</b><div>ยอดรวม ${b.total==null?'สอบถามราคา':M(b.total)} · ชำระแล้ว ${M(paid)} · <b class="${bal>0?'text-red-600':'text-emerald-600'}">${bal==null?'-':bal>0?'คงเหลือ '+M(bal):'ชำระครบแล้ว ✓'}</b></div>${q}</div>
  <div class="card p-4 mb-3 text-sm"><b>สต็อกฟิล์ม (เลขม้วน)</b><div>${roll?'ม้วน '+E(roll):'ยังไม่ได้กรอกเลขม้วน (ขั้นตอนที่ 2)'}</div>${R?`<div class="text-xs">คงเหลือในสต็อก ${R.remainingM} ม.${R.remainingM<(R.lowM??S.settings.lowStockM)?' <span class="text-red-600">· ใกล้หมด</span>':''}</div>`:roll?'<div class="text-xs text-amber-600">ไม่พบเลขม้วนนี้ในสต็อก (เพิ่มได้ใน FilmPro Tech → สต็อกฟิล์ม)</div>':''}<div class="text-xs text-gray-500">${use&&use.m?'ตัดสต็อกแล้ว '+use.m+' ม. ('+E(use.roll)+')':use&&use.error?E(use.error):'จะตัดสต็อกอัตโนมัติเมื่อส่งมอบงาน'}</div></div>

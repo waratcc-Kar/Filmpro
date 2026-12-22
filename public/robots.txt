@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /api/
+Disallow: /staff
+Disallow: /app
+Disallow: /tech
+Disallow: /admin-v2
+Disallow: /inspect
+Disallow: /handover
+Disallow: /notify
+
+Sitemap: https://film.karnet.org/sitemap.xml
